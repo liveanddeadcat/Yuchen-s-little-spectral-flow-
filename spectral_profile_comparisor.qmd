@@ -37,7 +37,7 @@ names(dat) <-gsub("./bead_vs_cell/","",files)
   bead_control <- dat[grepl("_b_", names(dat))]
 ```
 
-## plotting
+## Generate data frames of spectral signatures and L2 normalisation
 ```{r}
 #| fig.height: 5
 #| fig.width: 13
@@ -72,9 +72,45 @@ cvars<-gsub("\ ","",apply(expand.grid(c("UV", 'V', 'B', "YG", "R"),1:16,"-A") %>
 
 df <- dplyr::bind_rows(c(p1,p2))
 
-rm(p1,p2)
+#cells df L2 normalisation
+celldf_l2 <- lapply(seq(1, length(p1)), 
+       function(i){
+         (p1[[i]]$medians.max.medians.)/(sqrt(sum(p1[[i]]$medians.max.medians.)^2))
+       }
+       )
+celldf_l2 <- lapply(seq(1, length(celldf_l2)), 
+       function(i){
+         celldf_l2[[i]] |> as.data.frame() |> mutate(rownames = p1[[i]]$`rownames(df)`,
+                                  sample = p1[[i]]$sample)}
+       )
+names(celldf_l2)<- names(p1)
+for (i in 1:length(celldf_l2)){
+  colnames(celldf_l2[[i]])[1]<- "values"
+  
+}
+
+# beads df L2 normalisation
+beaddf_l2 <- lapply(seq(1, length(p2)), 
+       function(i){
+         (p2[[i]]$medians.max.medians.)/(sqrt(sum(p2[[i]]$medians.max.medians.)^2))
+       }
+       )
+beaddf_l2 <- lapply(seq(1, length(beaddf_l2)), 
+       function(i){
+         beaddf_l2[[i]] |> as.data.frame() |> mutate(rownames = p2[[i]]$`rownames(df)`,
+                                  sample = p2[[i]]$sample)}
+       )
+names(beaddf_l2)<- names(p2)
+for (i in 1:length(beaddf_l2)){
+  colnames(beaddf_l2[[i]])[1]<- "values"
+  
+}
+
+df_l2 <- dplyr::bind_rows(c(celldf_l2,beaddf_l2))
 
 ```
+
+
 
 ```{r}
 #| fig.width: 15
@@ -93,9 +129,9 @@ rm(p1,p2)
     
     # Make plots
    for (marker in markers){
-      df %>% dplyr::filter(str_detect(sample, marker)) %>% 
-        mutate(Detector=factor(`rownames(df)`,levels=cvars[cvars %in% `rownames(df)`])) %>% 
-        ggplot(aes(Detector,medians.max.medians.,group=sample,color=sample)) + 
+      df_l2 %>% dplyr::filter(str_detect(sample, marker)) %>% 
+        mutate(Detector=factor(`rownames`,levels=cvars[cvars %in% `rownames`])) %>% 
+        ggplot(aes(Detector,values,group=sample,color=sample)) + 
         geom_line(linewidth = 0.7) + geom_point() + 
         guides(x=guide_axis(angle=45)) + theme_bw(base_size=8) + 
         theme(legend.text=element_text(size=5)) + 
@@ -107,7 +143,12 @@ rm(p1,p2)
         ggtitle(gsub("_","", marker))-> plist[[length(plist)+1]] # put it into the list
    }
     
-  # view the plots
+    
+    
+
+   # check and align the plots
+    plist
+    
  plot <-   cowplot::plot_grid(
       plotlist = plist,
       ncol = 2
@@ -115,18 +156,21 @@ rm(p1,p2)
  
  plot
     
-# similarity matrix - "same profile" threshold is 0.98
-    corlist <- c()
+# similarity matrix - "same profile" threshold is 0.98 as per Cytek machiens
+    sim_list <- c()
     
   for (marker in markers){
-    df %>% 
+    df_l2 %>% 
       filter(str_detect(sample, marker)) %>% 
-      mutate(Detector=factor(`rownames(df)`,levels=cvars[cvars %in% `rownames(df)`])) %>% 
+      mutate(Detector=factor(rownames,levels=cvars[cvars %in% rownames])) %>% 
+      pivot_wider(names_from=sample,values_from=values) %>% 
       select(-1) %>% 
-      pivot_wider(names_from=sample,values_from=medians.max.medians.) %>% 
-      column_to_rownames("Detector") %>% cor -> corlist[[length(corlist)+1]]
+      arrange(Detector) %>% 
+    column_to_rownames("Detector") %>%
+    t() %>%       
+      simil(method = "cosine") -> sim_list[[length(sim_list)+1]]
 }
-  corlist
+  sim_list
 ```
 
 ## Calculate the variation of beads vs cells as controls

@@ -125,7 +125,7 @@ res <- r_fluo - r_hat
 dim(res) #quick check
 ```
 
-In R, we can also calculate the classical model diagnostics than using software. For what it's worth: I calculated the residuals from unmixing without AF extraction, and found that the largest errors line perfectly with AF hotspots. The unmixing was largely improved by adding the unstained sample and the AF parameter, even though I'm not studying a typical "AF high" cell type. 
+In R, we can also calculate the classical model diagnostics than using software. For what it's worth: I calculated the residuals from unmixing without AF extraction, and found that the largest errors line perfectly with AF hotspots. The unmixing was largely improved by adding the unstained sample and the AF parameter, even though I'm not studying a typical "AF high" cell type.
 
 Furthermore, it helps identify the potential sources of your unmixing model errors, thus suggesting possible solution. In a case that the signature of Possion noise aligns well with model residuals, weighted least-squares could be very useful.
 

@@ -64,7 +64,7 @@ for (i in 1:length(p1)){
 print(cvars)
 
 # combine the df into a big df
-df <- df <- dplyr::bind_rows(c(p1))
+df <- dplyr::bind_rows(c(p1))
 ```
 
 ### Add AF in 

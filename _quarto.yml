@@ -32,12 +32,13 @@ website:
           href: ReproducibleExampleSetup.qmd
         - text: "Gating Example Setup"
           href: GatingExampleSetup.qmd
+        - text: "Compare spectral signatures between bead vs cell reference controls"
+          href: spectral_profile_comparisor.qmd
         - text: "OLS Unmixing"
           href: OLSUnmixing_PanelDiagnose.qmd
         - text: "WLS Unmixing"
           href: wls_unmixing.qmd
-        - text: "Compare spectral signatures between bead vs cell reference controls"
-          href: spectral_profile_comparisor.qmd
+
     right:
     - icon: github
       href: https://github.com/liveanddeadcat/Yuchen-s-little-spectral-flow-
