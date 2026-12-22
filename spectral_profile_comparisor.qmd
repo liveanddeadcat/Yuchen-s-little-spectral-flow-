@@ -19,6 +19,7 @@ library(tidyverse)
 library(flowCore)
 library(data.table)
 library(matrixStats)
+library(proxy)
 set.seed(222)
 ```
 
