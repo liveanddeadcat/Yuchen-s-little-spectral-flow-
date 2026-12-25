@@ -3,12 +3,13 @@ title: "Yuchen's Little Spectral Flow Cytometry Analysis Workflows"
 author:
   - name: Yuchen Li
     orcid: 0009-0008-3882-9689
+  - name: David Rach
+    orcid: 0000-0003-2235-5585
 format: html
 ---
 
-This is the Quarto Website home page placeholder. Until it gets written out, here is the mandatory cat tax. 
+Welcome to Yuchen's flow analysis repository. All relevant spectral flow panel diagnosis, unmixing, and downstream analysis demo are in the 'Scripts' section. 
+
+Enjoy David's cat tax XD\\
 
 ![](images/Alana.jpg)
-
-Best-
-David
