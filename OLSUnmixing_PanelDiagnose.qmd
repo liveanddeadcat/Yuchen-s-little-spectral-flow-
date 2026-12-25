@@ -9,7 +9,7 @@ toc: TRUE
 
 This is an example script for a standard OLS spectral unmixing using my LilSpecUnmixR pilot package. It needs you to pregate your reference controls and export as positive and negative fcs files, as well as the unstained fcs file stored in ./af.
 
-Alternatively, if you followed David's setup scripts, you could use the .Rmd file in this repository "ols_unmixing_wAF_covarianceMatrxi_CosMatrix" and write it in a way that fits with the reference control setup. I will make a function that is compatible with David's setup too shortly.
+Alternatively, if you followed David's setup scripts (i.e. you have a universal negative cotnrols), I will make a function that is compatible with David's setup too shortly.
 
 #### Load packages first
 
@@ -47,7 +47,7 @@ M <- M_generate(df=refs[[1]],refs = refs[[2]])
 These will also be saved as plots in the directory "./plots".
 
 ```{r, message=FALSE,warning=FALSE}
-panel_diagnose(M=M)
+panel_diagnose(M=M, panel_size = 5)
 ```
 
 #### Unmixing
