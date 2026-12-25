@@ -154,16 +154,16 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="dropdown-text">Gating Example Setup</span></a>
   </li>  
         <li>
+    <a class="dropdown-item" href="./spectral_profile_comparisor.html">
+ <span class="dropdown-text">Compare spectral signatures between bead vs cell reference controls</span></a>
+  </li>  
+        <li>
     <a class="dropdown-item" href="./OLSUnmixing_PanelDiagnose.html">
  <span class="dropdown-text">OLS Unmixing</span></a>
   </li>  
         <li>
     <a class="dropdown-item" href="./wls_unmixing.html">
  <span class="dropdown-text">WLS Unmixing</span></a>
-  </li>  
-        <li>
-    <a class="dropdown-item" href="./spectral_profile_comparisor.html">
- <span class="dropdown-text">Compare spectral signatures between bead vs cell reference controls</span></a>
   </li>  
     </ul>
   </li>
@@ -401,8 +401,8 @@ Warning in readFCSdata(con, offsets, txt, transformation, which.lines, scale, : 
 <span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>  bead_control <span class="ot">&lt;-</span> dat[<span class="fu">grepl</span>(<span class="st">"_b_"</span>, <span class="fu">names</span>(dat))]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
-<section id="plotting" class="level2">
-<h2 class="anchored" data-anchor-id="plotting">plotting</h2>
+<section id="generate-data-frames-of-spectral-signatures-and-l2-normalisation" class="level2">
+<h2 class="anchored" data-anchor-id="generate-data-frames-of-spectral-signatures-and-l2-normalisation">Generate data frames of spectral signatures and L2 normalisation</h2>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co"># make cell controls df</span></span>
 <span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>p1 <span class="ot">&lt;-</span> <span class="fu">lapply</span>(<span class="fu">seq</span>(<span class="dv">2</span>,<span class="fu">length</span>(cell_control), <span class="at">by =</span> <span class="dv">2</span>), <span class="cf">function</span>(i){<span class="fu">spectralplot</span>(cell_control[[i]], <span class="at">normalize =</span> <span class="cn">TRUE</span>, <span class="at">guessPop =</span> <span class="cn">TRUE</span>, <span class="at">unstained =</span> cell_control[[i<span class="dv">-1</span>]])<span class="sc">$</span>data})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -484,7 +484,41 @@ Warning in readFCSdata(con, offsets, txt, transformation, which.lines, scale, : 
 <span id="cb25-12"><a href="#cb25-12" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb25-13"><a href="#cb25-13" aria-hidden="true" tabindex="-1"></a>df <span class="ot">&lt;-</span> dplyr<span class="sc">::</span><span class="fu">bind_rows</span>(<span class="fu">c</span>(p1,p2))</span>
 <span id="cb25-14"><a href="#cb25-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb25-15"><a href="#cb25-15" aria-hidden="true" tabindex="-1"></a><span class="fu">rm</span>(p1,p2)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb25-15"><a href="#cb25-15" aria-hidden="true" tabindex="-1"></a><span class="co">#cells df L2 normalisation</span></span>
+<span id="cb25-16"><a href="#cb25-16" aria-hidden="true" tabindex="-1"></a>celldf_l2 <span class="ot">&lt;-</span> <span class="fu">lapply</span>(<span class="fu">seq</span>(<span class="dv">1</span>, <span class="fu">length</span>(p1)), </span>
+<span id="cb25-17"><a href="#cb25-17" aria-hidden="true" tabindex="-1"></a>       <span class="cf">function</span>(i){</span>
+<span id="cb25-18"><a href="#cb25-18" aria-hidden="true" tabindex="-1"></a>         (p1[[i]]<span class="sc">$</span>medians.max.medians.)<span class="sc">/</span>(<span class="fu">sqrt</span>(<span class="fu">sum</span>(p1[[i]]<span class="sc">$</span>medians.max.medians.)<span class="sc">^</span><span class="dv">2</span>))</span>
+<span id="cb25-19"><a href="#cb25-19" aria-hidden="true" tabindex="-1"></a>       }</span>
+<span id="cb25-20"><a href="#cb25-20" aria-hidden="true" tabindex="-1"></a>       )</span>
+<span id="cb25-21"><a href="#cb25-21" aria-hidden="true" tabindex="-1"></a>celldf_l2 <span class="ot">&lt;-</span> <span class="fu">lapply</span>(<span class="fu">seq</span>(<span class="dv">1</span>, <span class="fu">length</span>(celldf_l2)), </span>
+<span id="cb25-22"><a href="#cb25-22" aria-hidden="true" tabindex="-1"></a>       <span class="cf">function</span>(i){</span>
+<span id="cb25-23"><a href="#cb25-23" aria-hidden="true" tabindex="-1"></a>         celldf_l2[[i]] <span class="sc">|&gt;</span> <span class="fu">as.data.frame</span>() <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">rownames =</span> p1[[i]]<span class="sc">$</span><span class="st">`</span><span class="at">rownames(df)</span><span class="st">`</span>,</span>
+<span id="cb25-24"><a href="#cb25-24" aria-hidden="true" tabindex="-1"></a>                                  <span class="at">sample =</span> p1[[i]]<span class="sc">$</span>sample)}</span>
+<span id="cb25-25"><a href="#cb25-25" aria-hidden="true" tabindex="-1"></a>       )</span>
+<span id="cb25-26"><a href="#cb25-26" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(celldf_l2)<span class="ot">&lt;-</span> <span class="fu">names</span>(p1)</span>
+<span id="cb25-27"><a href="#cb25-27" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="fu">length</span>(celldf_l2)){</span>
+<span id="cb25-28"><a href="#cb25-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">colnames</span>(celldf_l2[[i]])[<span class="dv">1</span>]<span class="ot">&lt;-</span> <span class="st">"values"</span></span>
+<span id="cb25-29"><a href="#cb25-29" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb25-30"><a href="#cb25-30" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb25-31"><a href="#cb25-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-32"><a href="#cb25-32" aria-hidden="true" tabindex="-1"></a><span class="co"># beads df L2 normalisation</span></span>
+<span id="cb25-33"><a href="#cb25-33" aria-hidden="true" tabindex="-1"></a>beaddf_l2 <span class="ot">&lt;-</span> <span class="fu">lapply</span>(<span class="fu">seq</span>(<span class="dv">1</span>, <span class="fu">length</span>(p2)), </span>
+<span id="cb25-34"><a href="#cb25-34" aria-hidden="true" tabindex="-1"></a>       <span class="cf">function</span>(i){</span>
+<span id="cb25-35"><a href="#cb25-35" aria-hidden="true" tabindex="-1"></a>         (p2[[i]]<span class="sc">$</span>medians.max.medians.)<span class="sc">/</span>(<span class="fu">sqrt</span>(<span class="fu">sum</span>(p2[[i]]<span class="sc">$</span>medians.max.medians.)<span class="sc">^</span><span class="dv">2</span>))</span>
+<span id="cb25-36"><a href="#cb25-36" aria-hidden="true" tabindex="-1"></a>       }</span>
+<span id="cb25-37"><a href="#cb25-37" aria-hidden="true" tabindex="-1"></a>       )</span>
+<span id="cb25-38"><a href="#cb25-38" aria-hidden="true" tabindex="-1"></a>beaddf_l2 <span class="ot">&lt;-</span> <span class="fu">lapply</span>(<span class="fu">seq</span>(<span class="dv">1</span>, <span class="fu">length</span>(beaddf_l2)), </span>
+<span id="cb25-39"><a href="#cb25-39" aria-hidden="true" tabindex="-1"></a>       <span class="cf">function</span>(i){</span>
+<span id="cb25-40"><a href="#cb25-40" aria-hidden="true" tabindex="-1"></a>         beaddf_l2[[i]] <span class="sc">|&gt;</span> <span class="fu">as.data.frame</span>() <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">rownames =</span> p2[[i]]<span class="sc">$</span><span class="st">`</span><span class="at">rownames(df)</span><span class="st">`</span>,</span>
+<span id="cb25-41"><a href="#cb25-41" aria-hidden="true" tabindex="-1"></a>                                  <span class="at">sample =</span> p2[[i]]<span class="sc">$</span>sample)}</span>
+<span id="cb25-42"><a href="#cb25-42" aria-hidden="true" tabindex="-1"></a>       )</span>
+<span id="cb25-43"><a href="#cb25-43" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(beaddf_l2)<span class="ot">&lt;-</span> <span class="fu">names</span>(p2)</span>
+<span id="cb25-44"><a href="#cb25-44" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="fu">length</span>(beaddf_l2)){</span>
+<span id="cb25-45"><a href="#cb25-45" aria-hidden="true" tabindex="-1"></a>  <span class="fu">colnames</span>(beaddf_l2[[i]])[<span class="dv">1</span>]<span class="ot">&lt;-</span> <span class="st">"values"</span></span>
+<span id="cb25-46"><a href="#cb25-46" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb25-47"><a href="#cb25-47" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb25-48"><a href="#cb25-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-49"><a href="#cb25-49" aria-hidden="true" tabindex="-1"></a>df_l2 <span class="ot">&lt;-</span> dplyr<span class="sc">::</span><span class="fu">bind_rows</span>(<span class="fu">c</span>(celldf_l2,beaddf_l2))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Loop it through all markers</span></span>
@@ -544,9 +578,9 @@ FOXP3_PEDazzle594_b_pos.fcs FOXP3_PEDazzle594_c_pos.fcs
 <span id="cb28-8"><a href="#cb28-8" aria-hidden="true" tabindex="-1"></a>    </span>
 <span id="cb28-9"><a href="#cb28-9" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Make plots</span></span>
 <span id="cb28-10"><a href="#cb28-10" aria-hidden="true" tabindex="-1"></a>   <span class="cf">for</span> (marker <span class="cf">in</span> markers){</span>
-<span id="cb28-11"><a href="#cb28-11" aria-hidden="true" tabindex="-1"></a>      df <span class="sc">%&gt;%</span> dplyr<span class="sc">::</span><span class="fu">filter</span>(<span class="fu">str_detect</span>(sample, marker)) <span class="sc">%&gt;%</span> </span>
-<span id="cb28-12"><a href="#cb28-12" aria-hidden="true" tabindex="-1"></a>        <span class="fu">mutate</span>(<span class="at">Detector=</span><span class="fu">factor</span>(<span class="st">`</span><span class="at">rownames(df)</span><span class="st">`</span>,<span class="at">levels=</span>cvars[cvars <span class="sc">%in%</span> <span class="st">`</span><span class="at">rownames(df)</span><span class="st">`</span>])) <span class="sc">%&gt;%</span> </span>
-<span id="cb28-13"><a href="#cb28-13" aria-hidden="true" tabindex="-1"></a>        <span class="fu">ggplot</span>(<span class="fu">aes</span>(Detector,medians.max.medians.,<span class="at">group=</span>sample,<span class="at">color=</span>sample)) <span class="sc">+</span> </span>
+<span id="cb28-11"><a href="#cb28-11" aria-hidden="true" tabindex="-1"></a>      df_l2 <span class="sc">%&gt;%</span> dplyr<span class="sc">::</span><span class="fu">filter</span>(<span class="fu">str_detect</span>(sample, marker)) <span class="sc">%&gt;%</span> </span>
+<span id="cb28-12"><a href="#cb28-12" aria-hidden="true" tabindex="-1"></a>        <span class="fu">mutate</span>(<span class="at">Detector=</span><span class="fu">factor</span>(<span class="st">`</span><span class="at">rownames</span><span class="st">`</span>,<span class="at">levels=</span>cvars[cvars <span class="sc">%in%</span> <span class="st">`</span><span class="at">rownames</span><span class="st">`</span>])) <span class="sc">%&gt;%</span> </span>
+<span id="cb28-13"><a href="#cb28-13" aria-hidden="true" tabindex="-1"></a>        <span class="fu">ggplot</span>(<span class="fu">aes</span>(Detector,values,<span class="at">group=</span>sample,<span class="at">color=</span>sample)) <span class="sc">+</span> </span>
 <span id="cb28-14"><a href="#cb28-14" aria-hidden="true" tabindex="-1"></a>        <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="fl">0.7</span>) <span class="sc">+</span> <span class="fu">geom_point</span>() <span class="sc">+</span> </span>
 <span id="cb28-15"><a href="#cb28-15" aria-hidden="true" tabindex="-1"></a>        <span class="fu">guides</span>(<span class="at">x=</span><span class="fu">guide_axis</span>(<span class="at">angle=</span><span class="dv">45</span>)) <span class="sc">+</span> <span class="fu">theme_bw</span>(<span class="at">base_size=</span><span class="dv">8</span>) <span class="sc">+</span> </span>
 <span id="cb28-16"><a href="#cb28-16" aria-hidden="true" tabindex="-1"></a>        <span class="fu">theme</span>(<span class="at">legend.text=</span><span class="fu">element_text</span>(<span class="at">size=</span><span class="dv">5</span>)) <span class="sc">+</span> </span>
@@ -558,202 +592,415 @@ FOXP3_PEDazzle594_b_pos.fcs FOXP3_PEDazzle594_c_pos.fcs
 <span id="cb28-22"><a href="#cb28-22" aria-hidden="true" tabindex="-1"></a>        <span class="fu">ggtitle</span>(<span class="fu">gsub</span>(<span class="st">"_"</span>,<span class="st">""</span>, marker))<span class="ot">-&gt;</span> plist[[<span class="fu">length</span>(plist)<span class="sc">+</span><span class="dv">1</span>]] <span class="co"># put it into the list</span></span>
 <span id="cb28-23"><a href="#cb28-23" aria-hidden="true" tabindex="-1"></a>   }</span>
 <span id="cb28-24"><a href="#cb28-24" aria-hidden="true" tabindex="-1"></a>    </span>
-<span id="cb28-25"><a href="#cb28-25" aria-hidden="true" tabindex="-1"></a>  <span class="co"># view the plots</span></span>
-<span id="cb28-26"><a href="#cb28-26" aria-hidden="true" tabindex="-1"></a> plot <span class="ot">&lt;-</span>   cowplot<span class="sc">::</span><span class="fu">plot_grid</span>(</span>
-<span id="cb28-27"><a href="#cb28-27" aria-hidden="true" tabindex="-1"></a>      <span class="at">plotlist =</span> plist,</span>
-<span id="cb28-28"><a href="#cb28-28" aria-hidden="true" tabindex="-1"></a>      <span class="at">ncol =</span> <span class="dv">2</span></span>
-<span id="cb28-29"><a href="#cb28-29" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb28-30"><a href="#cb28-30" aria-hidden="true" tabindex="-1"></a> </span>
-<span id="cb28-31"><a href="#cb28-31" aria-hidden="true" tabindex="-1"></a> plot</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb28-25"><a href="#cb28-25" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb28-26"><a href="#cb28-26" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb28-27"><a href="#cb28-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-28"><a href="#cb28-28" aria-hidden="true" tabindex="-1"></a>   <span class="co"># check and align the plots</span></span>
+<span id="cb28-29"><a href="#cb28-29" aria-hidden="true" tabindex="-1"></a>    plist</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[[1]]</code></pre>
+</div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="spectral_profile_comparisor_files/figure-html/unnamed-chunk-5-1.png" class="img-fluid figure-img" width="1440"></p>
+<p><img src="spectral_profile_comparisor_files/figure-html/unnamed-chunk-6-1.png" class="img-fluid figure-img" width="1440"></p>
 </figure>
 </div>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="co"># similarity matrix - "same profile" threshold is 0.98</span></span>
-<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>    corlist <span class="ot">&lt;-</span> <span class="fu">c</span>()</span>
-<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>    </span>
-<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (marker <span class="cf">in</span> markers){</span>
-<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>    df <span class="sc">%&gt;%</span> </span>
-<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a>      <span class="fu">filter</span>(<span class="fu">str_detect</span>(sample, marker)) <span class="sc">%&gt;%</span> </span>
-<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a>      <span class="fu">mutate</span>(<span class="at">Detector=</span><span class="fu">factor</span>(<span class="st">`</span><span class="at">rownames(df)</span><span class="st">`</span>,<span class="at">levels=</span>cvars[cvars <span class="sc">%in%</span> <span class="st">`</span><span class="at">rownames(df)</span><span class="st">`</span>])) <span class="sc">%&gt;%</span> </span>
-<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a>      <span class="fu">select</span>(<span class="sc">-</span><span class="dv">1</span>) <span class="sc">%&gt;%</span> </span>
-<span id="cb29-9"><a href="#cb29-9" aria-hidden="true" tabindex="-1"></a>      <span class="fu">pivot_wider</span>(<span class="at">names_from=</span>sample,<span class="at">values_from=</span>medians.max.medians.) <span class="sc">%&gt;%</span> </span>
-<span id="cb29-10"><a href="#cb29-10" aria-hidden="true" tabindex="-1"></a>      <span class="fu">column_to_rownames</span>(<span class="st">"Detector"</span>) <span class="sc">%&gt;%</span> cor <span class="ot">-&gt;</span> corlist[[<span class="fu">length</span>(corlist)<span class="sc">+</span><span class="dv">1</span>]]</span>
-<span id="cb29-11"><a href="#cb29-11" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb29-12"><a href="#cb29-12" aria-hidden="true" tabindex="-1"></a>  corlist</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+[[2]]</code></pre>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="spectral_profile_comparisor_files/figure-html/unnamed-chunk-6-2.png" class="img-fluid figure-img" width="1440"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+[[3]]</code></pre>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="spectral_profile_comparisor_files/figure-html/unnamed-chunk-6-3.png" class="img-fluid figure-img" width="1440"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+[[4]]</code></pre>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="spectral_profile_comparisor_files/figure-html/unnamed-chunk-6-4.png" class="img-fluid figure-img" width="1440"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+[[5]]</code></pre>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="spectral_profile_comparisor_files/figure-html/unnamed-chunk-6-5.png" class="img-fluid figure-img" width="1440"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+[[6]]</code></pre>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="spectral_profile_comparisor_files/figure-html/unnamed-chunk-6-6.png" class="img-fluid figure-img" width="1440"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+[[7]]</code></pre>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="spectral_profile_comparisor_files/figure-html/unnamed-chunk-6-7.png" class="img-fluid figure-img" width="1440"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+[[8]]</code></pre>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="spectral_profile_comparisor_files/figure-html/unnamed-chunk-6-8.png" class="img-fluid figure-img" width="1440"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+[[9]]</code></pre>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="spectral_profile_comparisor_files/figure-html/unnamed-chunk-6-9.png" class="img-fluid figure-img" width="1440"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+[[10]]</code></pre>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="spectral_profile_comparisor_files/figure-html/unnamed-chunk-6-10.png" class="img-fluid figure-img" width="1440"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+[[11]]</code></pre>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="spectral_profile_comparisor_files/figure-html/unnamed-chunk-6-11.png" class="img-fluid figure-img" width="1440"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+[[12]]</code></pre>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="spectral_profile_comparisor_files/figure-html/unnamed-chunk-6-12.png" class="img-fluid figure-img" width="1440"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+[[13]]</code></pre>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="spectral_profile_comparisor_files/figure-html/unnamed-chunk-6-13.png" class="img-fluid figure-img" width="1440"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+[[14]]</code></pre>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="spectral_profile_comparisor_files/figure-html/unnamed-chunk-6-14.png" class="img-fluid figure-img" width="1440"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+[[15]]</code></pre>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="spectral_profile_comparisor_files/figure-html/unnamed-chunk-6-15.png" class="img-fluid figure-img" width="1440"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+[[16]]</code></pre>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="spectral_profile_comparisor_files/figure-html/unnamed-chunk-6-16.png" class="img-fluid figure-img" width="1440"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+[[17]]</code></pre>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="spectral_profile_comparisor_files/figure-html/unnamed-chunk-6-17.png" class="img-fluid figure-img" width="1440"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+[[18]]</code></pre>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="spectral_profile_comparisor_files/figure-html/unnamed-chunk-6-18.png" class="img-fluid figure-img" width="1440"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+[[19]]</code></pre>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="spectral_profile_comparisor_files/figure-html/unnamed-chunk-6-19.png" class="img-fluid figure-img" width="1440"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+[[20]]</code></pre>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="spectral_profile_comparisor_files/figure-html/unnamed-chunk-6-20.png" class="img-fluid figure-img" width="1440"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+[[21]]</code></pre>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="spectral_profile_comparisor_files/figure-html/unnamed-chunk-6-21.png" class="img-fluid figure-img" width="1440"></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb50"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a> plot <span class="ot">&lt;-</span>   cowplot<span class="sc">::</span><span class="fu">plot_grid</span>(</span>
+<span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a>      <span class="at">plotlist =</span> plist,</span>
+<span id="cb50-3"><a href="#cb50-3" aria-hidden="true" tabindex="-1"></a>      <span class="at">ncol =</span> <span class="dv">2</span></span>
+<span id="cb50-4"><a href="#cb50-4" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb50-5"><a href="#cb50-5" aria-hidden="true" tabindex="-1"></a> </span>
+<span id="cb50-6"><a href="#cb50-6" aria-hidden="true" tabindex="-1"></a> plot</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="spectral_profile_comparisor_files/figure-html/unnamed-chunk-6-22.png" class="img-fluid figure-img" width="1440"></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb51"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a><span class="co"># similarity matrix - "same profile" threshold is 0.98 as per Cytek machiens</span></span>
+<span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a>    sim_list <span class="ot">&lt;-</span> <span class="fu">c</span>()</span>
+<span id="cb51-3"><a href="#cb51-3" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb51-4"><a href="#cb51-4" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (marker <span class="cf">in</span> markers){</span>
+<span id="cb51-5"><a href="#cb51-5" aria-hidden="true" tabindex="-1"></a>    df_l2 <span class="sc">%&gt;%</span> </span>
+<span id="cb51-6"><a href="#cb51-6" aria-hidden="true" tabindex="-1"></a>      <span class="fu">filter</span>(<span class="fu">str_detect</span>(sample, marker)) <span class="sc">%&gt;%</span> </span>
+<span id="cb51-7"><a href="#cb51-7" aria-hidden="true" tabindex="-1"></a>      <span class="fu">mutate</span>(<span class="at">Detector=</span><span class="fu">factor</span>(rownames,<span class="at">levels=</span>cvars[cvars <span class="sc">%in%</span> rownames])) <span class="sc">%&gt;%</span> </span>
+<span id="cb51-8"><a href="#cb51-8" aria-hidden="true" tabindex="-1"></a>      <span class="fu">pivot_wider</span>(<span class="at">names_from=</span>sample,<span class="at">values_from=</span>values) <span class="sc">%&gt;%</span> </span>
+<span id="cb51-9"><a href="#cb51-9" aria-hidden="true" tabindex="-1"></a>      <span class="fu">select</span>(<span class="sc">-</span><span class="dv">1</span>) <span class="sc">%&gt;%</span> </span>
+<span id="cb51-10"><a href="#cb51-10" aria-hidden="true" tabindex="-1"></a>      <span class="fu">arrange</span>(Detector) <span class="sc">%&gt;%</span> </span>
+<span id="cb51-11"><a href="#cb51-11" aria-hidden="true" tabindex="-1"></a>    <span class="fu">column_to_rownames</span>(<span class="st">"Detector"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb51-12"><a href="#cb51-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">t</span>() <span class="sc">%&gt;%</span>       </span>
+<span id="cb51-13"><a href="#cb51-13" aria-hidden="true" tabindex="-1"></a>      <span class="fu">simil</span>(<span class="at">method =</span> <span class="st">"cosine"</span>) <span class="ot">-&gt;</span> sim_list[[<span class="fu">length</span>(sim_list)<span class="sc">+</span><span class="dv">1</span>]]</span>
+<span id="cb51-14"><a href="#cb51-14" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb51-15"><a href="#cb51-15" aria-hidden="true" tabindex="-1"></a>  sim_list</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[[1]]
-                     CCR7_BV421_c_pos.fcs CCR7_BV421_b_pos.fcs
-CCR7_BV421_c_pos.fcs             1.000000             0.999462
-CCR7_BV421_b_pos.fcs             0.999462             1.000000
+                     CCR7_BV421_c_pos.fcs
+CCR7_BV421_b_pos.fcs            0.9994981
 
 [[2]]
-                    CD103_APC_c_pos.fcs CD103_APC_b_pos.fcs
-CD103_APC_c_pos.fcs           1.0000000           0.9992567
-CD103_APC_b_pos.fcs           0.9992567           1.0000000
+                    CD103_APC_c_pos.fcs
+CD103_APC_b_pos.fcs            0.999391
 
 [[3]]
-                      CD127_PECy7_c_pos.fcs CD127_PECy7_b_pos.fcs
-CD127_PECy7_c_pos.fcs             1.0000000             0.9985738
-CD127_PECy7_b_pos.fcs             0.9985738             1.0000000
+                      CD127_PECy7_c_pos.fcs
+CD127_PECy7_b_pos.fcs             0.9987026
 
 [[4]]
-                       CD161_BUV615_c_pos.fcs CD161_BUV615_b_pos.fcs
-CD161_BUV615_c_pos.fcs              1.0000000              0.9976336
-CD161_BUV615_b_pos.fcs              0.9976336              1.0000000
+                       CD161_BUV615_c_pos.fcs
+CD161_BUV615_b_pos.fcs               0.997114
 
 [[5]]
-                      CD25_BUV737_c_pos.fcs CD25_BUV737_b_pos.fcs
-CD25_BUV737_c_pos.fcs             1.0000000             0.9970871
-CD25_BUV737_b_pos.fcs             0.9970871             1.0000000
+                      CD25_BUV737_c_pos.fcs
+CD25_BUV737_b_pos.fcs             0.9975436
 
 [[6]]
-                     CD27_BV786_c_pos.fcs CD27_BV786_b_pos.fcs
-CD27_BV786_c_pos.fcs            1.0000000            0.9994749
-CD27_BV786_b_pos.fcs            0.9994749            1.0000000
+                     CD27_BV786_c_pos.fcs
+CD27_BV786_b_pos.fcs            0.9995181
 
 [[7]]
-                      CD28_BUV395_c_pos.fcs CD28_BUV395_b_pos.fcs
-CD28_BUV395_c_pos.fcs             1.0000000             0.9997056
-CD28_BUV395_b_pos.fcs             0.9997056             1.0000000
+                      CD28_BUV395_c_pos.fcs
+CD28_BUV395_b_pos.fcs             0.9997155
 
 [[8]]
-                     CD3_NFB610_c_pos.fcs CD3_NFB610_b_pos.fcs
-CD3_NFB610_c_pos.fcs            1.0000000            0.9998196
-CD3_NFB610_b_pos.fcs            0.9998196            1.0000000
+                     CD3_NFB610_c_pos.fcs
+CD3_NFB610_b_pos.fcs            0.9998436
 
 [[9]]
-                       CD38_APCF810_c_pos.fcs CD38_APCF810_b_pos.fcs
-CD38_APCF810_c_pos.fcs              1.0000000              0.9993457
-CD38_APCF810_b_pos.fcs              0.9993457              1.0000000
+                       CD38_APCF810_c_pos.fcs
+CD38_APCF810_b_pos.fcs              0.9993598
 
 [[10]]
-                     CD39_BV480_c_pos.fcs CD39_BV480_b_pos.fcs
-CD39_BV480_c_pos.fcs            1.0000000            0.9999086
-CD39_BV480_b_pos.fcs            0.9999086            1.0000000
+                     CD39_BV480_c_pos.fcs
+CD39_BV480_b_pos.fcs            0.9999133
 
 [[11]]
-                     CD4_BUV805_c_pos.fcs CD4_BUV805_b_pos.fcs
-CD4_BUV805_c_pos.fcs            1.0000000            0.9997517
-CD4_BUV805_b_pos.fcs            0.9997517            1.0000000
+                     CD4_BUV805_c_pos.fcs
+CD4_BUV805_b_pos.fcs            0.9997587
 
 [[12]]
-                     CD45_RB780_c_pos.fcs CD45_RB780_b_pos.fcs
-CD45_RB780_c_pos.fcs            1.0000000            0.9996033
-CD45_RB780_b_pos.fcs            0.9996033            1.0000000
+                     CD45_RB780_c_pos.fcs
+CD45_RB780_b_pos.fcs            0.9995793
 
 [[13]]
-                     CD69_BB700_c_pos.fcs CD69_BB700_b_pos.fcs
-CD69_BB700_c_pos.fcs            1.0000000            0.9985985
-CD69_BB700_b_pos.fcs            0.9985985            1.0000000
+                     CD69_BB700_c_pos.fcs
+CD69_BB700_b_pos.fcs            0.9988302
 
 [[14]]
-                     CD8_BUV496_c_pos.fcs CD8_BUV496_b_pos.fcs
-CD8_BUV496_c_pos.fcs            1.0000000            0.9999394
-CD8_BUV496_b_pos.fcs            0.9999394            1.0000000
+                     CD8_BUV496_c_pos.fcs
+CD8_BUV496_b_pos.fcs            0.9999454
 
 [[15]]
-                      CTLA4_BB515_c_pos.fcs CTLA4_BB515_b_pos.fcs
-CTLA4_BB515_c_pos.fcs              1.000000              0.998971
-CTLA4_BB515_b_pos.fcs              0.998971              1.000000
+                      CTLA4_BB515_c_pos.fcs
+CTLA4_BB515_b_pos.fcs              0.998679
 
 [[16]]
                             FOXP3_PEDazzle594_c_pos.fcs
-FOXP3_PEDazzle594_c_pos.fcs                   1.0000000
-FOXP3_PEDazzle594_b_pos.fcs                   0.8244093
-                            FOXP3_PEDazzle594_b_pos.fcs
-FOXP3_PEDazzle594_c_pos.fcs                   0.8244093
-FOXP3_PEDazzle594_b_pos.fcs                   1.0000000
+FOXP3_PEDazzle594_b_pos.fcs                   0.8383973
 
 [[17]]
-                       HLADQ_BUV563_c_pos.fcs HLADQ_BUV563_b_pos.fcs
-HLADQ_BUV563_c_pos.fcs              1.0000000              0.9988997
-HLADQ_BUV563_b_pos.fcs              0.9988997              1.0000000
+                       HLADQ_BUV563_c_pos.fcs
+HLADQ_BUV563_b_pos.fcs              0.9989343
 
 [[18]]
-                      HLADR_BV605_c_pos.fcs HLADR_BV605_b_pos.fcs
-HLADR_BV605_c_pos.fcs             1.0000000             0.9988044
-HLADR_BV605_b_pos.fcs             0.9988044             1.0000000
+                      HLADR_BV605_c_pos.fcs
+HLADR_BV605_b_pos.fcs             0.9990211
 
 [[19]]
-                    PD1_BV711_c_pos.fcs PD1_BV711_b_pos.fcs
-PD1_BV711_c_pos.fcs           1.0000000           0.9987914
-PD1_BV711_b_pos.fcs           0.9987914           1.0000000
+                    PD1_BV711_c_pos.fcs
+PD1_BV711_b_pos.fcs           0.9989349
 
 [[20]]
-                   TIGIT_PE_c_pos.fcs TIGIT_PE_b_pos.fcs
-TIGIT_PE_c_pos.fcs          1.0000000          0.9929611
-TIGIT_PE_b_pos.fcs          0.9929611          1.0000000
+                   TIGIT_PE_c_pos.fcs
+TIGIT_PE_b_pos.fcs          0.9925473
 
 [[21]]
-                   LD_UV440_c_pos.fcs LD_UV440_b_pos.fcs
-LD_UV440_c_pos.fcs          1.0000000          0.8760616
-LD_UV440_b_pos.fcs          0.8760616          1.0000000</code></pre>
+                   LD_UV440_c_pos.fcs
+LD_UV440_b_pos.fcs           0.883159</code></pre>
 </div>
 </div>
 </section>
 <section id="calculate-the-variation-of-beads-vs-cells-as-controls" class="level2">
 <h2 class="anchored" data-anchor-id="calculate-the-variation-of-beads-vs-cells-as-controls">Calculate the variation of beads vs cells as controls</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="do">## make cell controls df</span></span>
-<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>p1 <span class="ot">&lt;-</span> <span class="fu">lapply</span>(<span class="fu">seq</span>(<span class="dv">2</span>,<span class="fu">length</span>(cell_control), <span class="at">by =</span> <span class="dv">2</span>), <span class="cf">function</span>(i){<span class="fu">spectralplot</span>(cell_control[[i]], <span class="at">guessPop =</span> <span class="cn">TRUE</span>, <span class="at">unstained =</span> cell_control[[i<span class="dv">-1</span>]])}<span class="sc">$</span>data)</span>
-<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Calculate the channel SD for each cell SS control</span></span>
-<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a>sd_cell <span class="ot">&lt;-</span> <span class="fu">list</span>()</span>
-<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="fu">length</span>(p1)){</span>
-<span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a>  p1[[i]]<span class="sc">%&gt;%</span> </span>
-<span id="cb31-9"><a href="#cb31-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">id =</span> <span class="fu">ceiling</span>(<span class="fu">row_number</span>()<span class="sc">/</span><span class="dv">64</span>)) <span class="sc">%&gt;%</span> </span>
-<span id="cb31-10"><a href="#cb31-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(id) <span class="sc">%&gt;%</span> </span>
-<span id="cb31-11"><a href="#cb31-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_wider</span>(<span class="at">id_cols =</span> id, <span class="at">names_from =</span> name, <span class="at">values_from =</span> value) <span class="sc">%&gt;%</span> </span>
-<span id="cb31-12"><a href="#cb31-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">as.matrix</span>() <span class="sc">%&gt;%</span> </span>
-<span id="cb31-13"><a href="#cb31-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">colSds</span>() <span class="sc">%&gt;%</span> </span>
-<span id="cb31-14"><a href="#cb31-14" aria-hidden="true" tabindex="-1"></a>    <span class="fu">as.data.frame</span>() <span class="ot">-&gt;</span> sd_cell[[i]]</span>
-<span id="cb31-15"><a href="#cb31-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">names</span>(sd_cell)[i]<span class="ot">&lt;-</span><span class="fu">names</span>(cell_control)[i]</span>
-<span id="cb31-16"><a href="#cb31-16" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb31-17"><a href="#cb31-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb31-18"><a href="#cb31-18" aria-hidden="true" tabindex="-1"></a><span class="co"># add a sample column for plotting</span></span>
-<span id="cb31-19"><a href="#cb31-19" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span>(i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="fu">length</span>(sd_cell)){sd_cell[[i]]<span class="sc">$</span>sample <span class="ot">=</span> <span class="fu">names</span>(sd_cell)[i]}</span>
-<span id="cb31-20"><a href="#cb31-20" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb31-21"><a href="#cb31-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb31-22"><a href="#cb31-22" aria-hidden="true" tabindex="-1"></a><span class="co"># make bead control df</span></span>
-<span id="cb31-23"><a href="#cb31-23" aria-hidden="true" tabindex="-1"></a>p2 <span class="ot">&lt;-</span> <span class="fu">lapply</span>(<span class="fu">seq</span>(<span class="dv">2</span>,<span class="fu">length</span>(bead_control), <span class="at">by =</span> <span class="dv">2</span>), <span class="cf">function</span>(i){</span>
-<span id="cb31-24"><a href="#cb31-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">spectralplot</span>(bead_control[[i]], <span class="at">guessPop =</span> <span class="cn">TRUE</span>, <span class="at">unstained =</span> bead_control[[i<span class="dv">-1</span>]])<span class="sc">$</span>data</span>
-<span id="cb31-25"><a href="#cb31-25" aria-hidden="true" tabindex="-1"></a>})</span>
-<span id="cb31-26"><a href="#cb31-26" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb31-27"><a href="#cb31-27" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb31-28"><a href="#cb31-28" aria-hidden="true" tabindex="-1"></a><span class="do">## Calculate the channel SD for each cell SS control</span></span>
-<span id="cb31-29"><a href="#cb31-29" aria-hidden="true" tabindex="-1"></a>sd_bead <span class="ot">&lt;-</span> <span class="fu">list</span>()</span>
-<span id="cb31-30"><a href="#cb31-30" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="fu">length</span>(p1)){</span>
-<span id="cb31-31"><a href="#cb31-31" aria-hidden="true" tabindex="-1"></a>  p2[[i]]<span class="sc">%&gt;%</span> </span>
-<span id="cb31-32"><a href="#cb31-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">id =</span> <span class="fu">ceiling</span>(<span class="fu">row_number</span>()<span class="sc">/</span><span class="dv">64</span>)) <span class="sc">%&gt;%</span> </span>
-<span id="cb31-33"><a href="#cb31-33" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(id) <span class="sc">%&gt;%</span> </span>
-<span id="cb31-34"><a href="#cb31-34" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_wider</span>(<span class="at">id_cols =</span> id, <span class="at">names_from =</span> name, <span class="at">values_from =</span> value) <span class="sc">%&gt;%</span> </span>
-<span id="cb31-35"><a href="#cb31-35" aria-hidden="true" tabindex="-1"></a>    <span class="fu">as.matrix</span>() <span class="sc">%&gt;%</span> </span>
-<span id="cb31-36"><a href="#cb31-36" aria-hidden="true" tabindex="-1"></a>  <span class="fu">colSds</span>() <span class="sc">%&gt;%</span> </span>
-<span id="cb31-37"><a href="#cb31-37" aria-hidden="true" tabindex="-1"></a>    <span class="fu">as.data.frame</span>() <span class="ot">-&gt;</span> sd_bead[[i]]</span>
-<span id="cb31-38"><a href="#cb31-38" aria-hidden="true" tabindex="-1"></a>  <span class="fu">names</span>(sd_bead)[i]<span class="ot">&lt;-</span><span class="fu">names</span>(bead_control)[i]</span>
-<span id="cb31-39"><a href="#cb31-39" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb31-40"><a href="#cb31-40" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb31-41"><a href="#cb31-41" aria-hidden="true" tabindex="-1"></a><span class="co"># add a sample column for plotting</span></span>
-<span id="cb31-42"><a href="#cb31-42" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span>(i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="fu">length</span>(sd_bead)){sd_bead[[i]]<span class="sc">$</span>sample <span class="ot">=</span> <span class="fu">names</span>(sd_bead)[i]}</span>
-<span id="cb31-43"><a href="#cb31-43" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb31-44"><a href="#cb31-44" aria-hidden="true" tabindex="-1"></a><span class="co"># Grab all channel names</span></span>
-<span id="cb31-45"><a href="#cb31-45" aria-hidden="true" tabindex="-1"></a>cvars<span class="ot">&lt;-</span><span class="fu">gsub</span>(<span class="st">"\ "</span>,<span class="st">""</span>,<span class="fu">apply</span>(<span class="fu">expand.grid</span>(<span class="fu">c</span>(<span class="st">"UV"</span>, <span class="st">'V'</span>, <span class="st">'B'</span>, <span class="st">"YG"</span>, <span class="st">"R"</span>),<span class="dv">1</span><span class="sc">:</span><span class="dv">16</span>,<span class="st">"-A"</span>) <span class="sc">%&gt;%</span> </span>
-<span id="cb31-46"><a href="#cb31-46" aria-hidden="true" tabindex="-1"></a>                            <span class="fu">mutate</span>(<span class="at">Var1=</span><span class="fu">factor</span>(Var1,<span class="at">levels=</span><span class="fu">unique</span>(Var1))) <span class="sc">%&gt;%</span> </span>
-<span id="cb31-47"><a href="#cb31-47" aria-hidden="true" tabindex="-1"></a>                            <span class="fu">arrange</span>(Var1,Var2),<span class="dv">1</span>,<span class="cf">function</span>(X) <span class="fu">paste0</span>(X,<span class="at">collapse=</span><span class="st">""</span>)))</span>
-<span id="cb31-48"><a href="#cb31-48" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb31-49"><a href="#cb31-49" aria-hidden="true" tabindex="-1"></a>df_sd <span class="ot">&lt;-</span> dplyr<span class="sc">::</span><span class="fu">bind_rows</span>(<span class="fu">c</span>(sd_bead,sd_cell))</span>
-<span id="cb31-50"><a href="#cb31-50" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb31-51"><a href="#cb31-51" aria-hidden="true" tabindex="-1"></a>sd_ss_controls <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
-<span id="cb31-52"><a href="#cb31-52" aria-hidden="true" tabindex="-1"></a>  <span class="at">sd_ss_beads =</span> sd_bead,</span>
-<span id="cb31-53"><a href="#cb31-53" aria-hidden="true" tabindex="-1"></a>  <span class="at">sd_ss_cells =</span> sd_cell</span>
-<span id="cb31-54"><a href="#cb31-54" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb31-55"><a href="#cb31-55" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb31-56"><a href="#cb31-56" aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(sd_ss_controls,<span class="st">"./rds/SD_SS_BeadvCell.rds"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb53"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a><span class="do">## make cell controls df</span></span>
+<span id="cb53-2"><a href="#cb53-2" aria-hidden="true" tabindex="-1"></a>p1 <span class="ot">&lt;-</span> <span class="fu">lapply</span>(<span class="fu">seq</span>(<span class="dv">2</span>,<span class="fu">length</span>(cell_control), <span class="at">by =</span> <span class="dv">2</span>), <span class="cf">function</span>(i){<span class="fu">spectralplot</span>(cell_control[[i]], <span class="at">guessPop =</span> <span class="cn">TRUE</span>, <span class="at">unstained =</span> cell_control[[i<span class="dv">-1</span>]])}<span class="sc">$</span>data)</span>
+<span id="cb53-3"><a href="#cb53-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb53-4"><a href="#cb53-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb53-5"><a href="#cb53-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Calculate the channel SD for each cell SS control</span></span>
+<span id="cb53-6"><a href="#cb53-6" aria-hidden="true" tabindex="-1"></a>sd_cell <span class="ot">&lt;-</span> <span class="fu">list</span>()</span>
+<span id="cb53-7"><a href="#cb53-7" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="fu">length</span>(p1)){</span>
+<span id="cb53-8"><a href="#cb53-8" aria-hidden="true" tabindex="-1"></a>  p1[[i]]<span class="sc">%&gt;%</span> </span>
+<span id="cb53-9"><a href="#cb53-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">id =</span> <span class="fu">ceiling</span>(<span class="fu">row_number</span>()<span class="sc">/</span><span class="dv">64</span>)) <span class="sc">%&gt;%</span> </span>
+<span id="cb53-10"><a href="#cb53-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(id) <span class="sc">%&gt;%</span> </span>
+<span id="cb53-11"><a href="#cb53-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_wider</span>(<span class="at">id_cols =</span> id, <span class="at">names_from =</span> name, <span class="at">values_from =</span> value) <span class="sc">%&gt;%</span> </span>
+<span id="cb53-12"><a href="#cb53-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">as.matrix</span>() <span class="sc">%&gt;%</span> </span>
+<span id="cb53-13"><a href="#cb53-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">colSds</span>() <span class="sc">%&gt;%</span> </span>
+<span id="cb53-14"><a href="#cb53-14" aria-hidden="true" tabindex="-1"></a>    <span class="fu">as.data.frame</span>() <span class="ot">-&gt;</span> sd_cell[[i]]</span>
+<span id="cb53-15"><a href="#cb53-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">names</span>(sd_cell)[i]<span class="ot">&lt;-</span><span class="fu">names</span>(cell_control)[i]</span>
+<span id="cb53-16"><a href="#cb53-16" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb53-17"><a href="#cb53-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb53-18"><a href="#cb53-18" aria-hidden="true" tabindex="-1"></a><span class="co"># add a sample column for plotting</span></span>
+<span id="cb53-19"><a href="#cb53-19" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span>(i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="fu">length</span>(sd_cell)){sd_cell[[i]]<span class="sc">$</span>sample <span class="ot">=</span> <span class="fu">names</span>(sd_cell)[i]}</span>
+<span id="cb53-20"><a href="#cb53-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb53-21"><a href="#cb53-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb53-22"><a href="#cb53-22" aria-hidden="true" tabindex="-1"></a><span class="co"># make bead control df</span></span>
+<span id="cb53-23"><a href="#cb53-23" aria-hidden="true" tabindex="-1"></a>p2 <span class="ot">&lt;-</span> <span class="fu">lapply</span>(<span class="fu">seq</span>(<span class="dv">2</span>,<span class="fu">length</span>(bead_control), <span class="at">by =</span> <span class="dv">2</span>), <span class="cf">function</span>(i){</span>
+<span id="cb53-24"><a href="#cb53-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">spectralplot</span>(bead_control[[i]], <span class="at">guessPop =</span> <span class="cn">TRUE</span>, <span class="at">unstained =</span> bead_control[[i<span class="dv">-1</span>]])<span class="sc">$</span>data</span>
+<span id="cb53-25"><a href="#cb53-25" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb53-26"><a href="#cb53-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb53-27"><a href="#cb53-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb53-28"><a href="#cb53-28" aria-hidden="true" tabindex="-1"></a><span class="do">## Calculate the channel SD for each cell SS control</span></span>
+<span id="cb53-29"><a href="#cb53-29" aria-hidden="true" tabindex="-1"></a>sd_bead <span class="ot">&lt;-</span> <span class="fu">list</span>()</span>
+<span id="cb53-30"><a href="#cb53-30" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="fu">length</span>(p1)){</span>
+<span id="cb53-31"><a href="#cb53-31" aria-hidden="true" tabindex="-1"></a>  p2[[i]]<span class="sc">%&gt;%</span> </span>
+<span id="cb53-32"><a href="#cb53-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">id =</span> <span class="fu">ceiling</span>(<span class="fu">row_number</span>()<span class="sc">/</span><span class="dv">64</span>)) <span class="sc">%&gt;%</span> </span>
+<span id="cb53-33"><a href="#cb53-33" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(id) <span class="sc">%&gt;%</span> </span>
+<span id="cb53-34"><a href="#cb53-34" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_wider</span>(<span class="at">id_cols =</span> id, <span class="at">names_from =</span> name, <span class="at">values_from =</span> value) <span class="sc">%&gt;%</span> </span>
+<span id="cb53-35"><a href="#cb53-35" aria-hidden="true" tabindex="-1"></a>    <span class="fu">as.matrix</span>() <span class="sc">%&gt;%</span> </span>
+<span id="cb53-36"><a href="#cb53-36" aria-hidden="true" tabindex="-1"></a>  <span class="fu">colSds</span>() <span class="sc">%&gt;%</span> </span>
+<span id="cb53-37"><a href="#cb53-37" aria-hidden="true" tabindex="-1"></a>    <span class="fu">as.data.frame</span>() <span class="ot">-&gt;</span> sd_bead[[i]]</span>
+<span id="cb53-38"><a href="#cb53-38" aria-hidden="true" tabindex="-1"></a>  <span class="fu">names</span>(sd_bead)[i]<span class="ot">&lt;-</span><span class="fu">names</span>(bead_control)[i]</span>
+<span id="cb53-39"><a href="#cb53-39" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb53-40"><a href="#cb53-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb53-41"><a href="#cb53-41" aria-hidden="true" tabindex="-1"></a><span class="co"># add a sample column for plotting</span></span>
+<span id="cb53-42"><a href="#cb53-42" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span>(i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="fu">length</span>(sd_bead)){sd_bead[[i]]<span class="sc">$</span>sample <span class="ot">=</span> <span class="fu">names</span>(sd_bead)[i]}</span>
+<span id="cb53-43"><a href="#cb53-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb53-44"><a href="#cb53-44" aria-hidden="true" tabindex="-1"></a><span class="co"># Grab all channel names</span></span>
+<span id="cb53-45"><a href="#cb53-45" aria-hidden="true" tabindex="-1"></a>cvars<span class="ot">&lt;-</span><span class="fu">gsub</span>(<span class="st">"\ "</span>,<span class="st">""</span>,<span class="fu">apply</span>(<span class="fu">expand.grid</span>(<span class="fu">c</span>(<span class="st">"UV"</span>, <span class="st">'V'</span>, <span class="st">'B'</span>, <span class="st">"YG"</span>, <span class="st">"R"</span>),<span class="dv">1</span><span class="sc">:</span><span class="dv">16</span>,<span class="st">"-A"</span>) <span class="sc">%&gt;%</span> </span>
+<span id="cb53-46"><a href="#cb53-46" aria-hidden="true" tabindex="-1"></a>                            <span class="fu">mutate</span>(<span class="at">Var1=</span><span class="fu">factor</span>(Var1,<span class="at">levels=</span><span class="fu">unique</span>(Var1))) <span class="sc">%&gt;%</span> </span>
+<span id="cb53-47"><a href="#cb53-47" aria-hidden="true" tabindex="-1"></a>                            <span class="fu">arrange</span>(Var1,Var2),<span class="dv">1</span>,<span class="cf">function</span>(X) <span class="fu">paste0</span>(X,<span class="at">collapse=</span><span class="st">""</span>)))</span>
+<span id="cb53-48"><a href="#cb53-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb53-49"><a href="#cb53-49" aria-hidden="true" tabindex="-1"></a>df_sd <span class="ot">&lt;-</span> dplyr<span class="sc">::</span><span class="fu">bind_rows</span>(<span class="fu">c</span>(sd_bead,sd_cell))</span>
+<span id="cb53-50"><a href="#cb53-50" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb53-51"><a href="#cb53-51" aria-hidden="true" tabindex="-1"></a>sd_ss_controls <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb53-52"><a href="#cb53-52" aria-hidden="true" tabindex="-1"></a>  <span class="at">sd_ss_beads =</span> sd_bead,</span>
+<span id="cb53-53"><a href="#cb53-53" aria-hidden="true" tabindex="-1"></a>  <span class="at">sd_ss_cells =</span> sd_cell</span>
+<span id="cb53-54"><a href="#cb53-54" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb53-55"><a href="#cb53-55" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb53-56"><a href="#cb53-56" aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(sd_ss_controls,<span class="st">"./rds/SD_SS_BeadvCell.rds"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 
 
