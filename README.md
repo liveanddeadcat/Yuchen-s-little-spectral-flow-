@@ -32,7 +32,7 @@ You need to get a few things ready before you start using scripts in this repo:
 6. Start with the OLS unmixing script! Enjoy your time not having to book analysis PCs :P
 
 ## Compare the spectral profiles
-The calculation of spectral profiles in this repo is from flowSpectrum and is based on max median intensity normalisation (peak-normalisation). These are used in spectral unmixing as community convention. However, one should be aware that the L1 normalisation signature matrix aligns better in theory of linear models. In our experimenting with it so far, we see comparable performance with the peak-normalised one.
+The calculation of spectral profiles in this repo is from flowSpectrum and is based on max median intensity normalisation (peak-normalisation). These are used in spectral unmixing as community convention. However, one should be aware that the L1 normalised signature matrix aligns better with the theory of linear models. In our experimenting with it so far, we see comparable performance with the peak-normalised one.
 
 ## Unmixing
 This repo successfully re-creates the OLS unmixing results comparable to the unmixing in Spectroflo software, using linear algebra in R. And it lets you investigate your unmixing results freely. You can therefore pinpoint how you can adjust your experiments. Other unmixing methods are also explored.
